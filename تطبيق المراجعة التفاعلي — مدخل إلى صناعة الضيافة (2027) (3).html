@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطبيق المراجعة التفاعلي — مدخل إلى صناعة الضيافة (2027)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #0f4c5c;
+      --brand-light: #1a6c80;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --bg: #f4f7f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .option-btn {
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-1px);
+      border-color: #0f4c5c;
+      box-shadow: 0 4px 12px rgba(15, 76, 92, 0.10);
+    }
+    .option-btn:not(:disabled):active {
+      transform: translateY(0px) scale(0.99);
+    }
+    .option-correct {
+      background-color: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #065f46 !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18) !important;
+    }
+    .option-wrong {
+      background-color: #fef2f2 !important;
+      border-color: #ef4444 !important;
+      color: #991b1b !important;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15) !important;
+    }
+    .option-dimmed {
+      opacity: 0.55;
+    }
+    .tab-active {
+      background-color: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      box-shadow: 0 4px 10px rgba(15, 76, 92, 0.22);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card {
+      animation: fadeSlide 0.24s ease-out;
+    }
+    .flashcard-body {
+      transition: all 0.25s ease;
+    }
+
+    /* Dark Mode Theme */
+    body.dark {
+      background-color: #0b1220;
+      color: #e2e8f0;
+    }
+    body.dark header {
+      background: linear-gradient(to left, #082f3a, #0b3c49, #06212a);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    body.dark .bg-white {
+      background-color: #131c2e !important;
+      color: #e2e8f0;
+    }
+    body.dark .bg-slate-50,
+    body.dark .bg-slate-50\/70,
+    body.dark .bg-slate-100 {
+      background-color: #1b273d !important;
+    }
+    body.dark .border-slate-200,
+    body.dark .border-slate-200\/80,
+    body.dark .border-slate-200\/90,
+    body.dark .border-slate-100 {
+      border-color: #26354f !important;
+    }
+    body.dark .text-slate-900,
+    body.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark .text-slate-700,
+    body.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    body.dark .text-slate-500,
+    body.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    body.dark .text-\[\#0f4c5c\] {
+      color: #5eead4 !important;
+    }
+    body.dark .bg-cyan-50 {
+      background-color: rgba(20, 184, 166, 0.14) !important;
+      border-color: rgba(94, 234, 212, 0.28) !important;
+      color: #5eead4 !important;
+    }
+    body.dark .bg-amber-100 {
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      color: #fcd34d !important;
+    }
+    body.dark .bg-emerald-50,
+    body.dark .bg-emerald-50\/50,
+    body.dark .bg-emerald-50\/80 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
+      color: #a7f3d0 !important;
+    }
+    body.dark .text-emerald-900,
+    body.dark .text-emerald-800,
+    body.dark .text-emerald-700 {
+      color: #a7f3d0 !important;
+    }
+    body.dark .bg-rose-50,
+    body.dark .bg-rose-50\/50,
+    body.dark .bg-rose-50\/60 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
+      border-color: rgba(251, 113, 133, 0.32) !important;
+      color: #fecdd3 !important;
+    }
+    body.dark .text-rose-900,
+    body.dark .text-rose-700 {
+      color: #fecdd3 !important;
+    }
+    body.dark .tab-active {
+      background-color: #0e7490 !important;
+      border-color: #22d3ee !important;
+      color: #ffffff !important;
+    }
+    body.dark .option-btn:not(:disabled):hover {
+      border-color: #2dd4bf;
+      box-shadow: 0 4px 12px rgba(45, 212, 191, 0.15);
+    }
+    body.dark .option-correct {
+      background-color: rgba(16, 185, 129, 0.22) !important;
+      border-color: #34d399 !important;
+      color: #d1fae5 !important;
+    }
+    body.dark .option-wrong {
+      background-color: rgba(244, 63, 94, 0.22) !important;
+      border-color: #fb7185 !important;
+      color: #ffe4e6 !important;
+    }
+    body.dark #btn-prev:hover:not(:disabled) {
+      background-color: #22314d !important;
+    }
+    body.dark #toast {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="pb-12">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-l from-[#0f4c5c] via-[#125d70] to-[#0a3642] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">مدخل إلى صناعة الضيافة (2027)</h1>
+            <p class="text-xs text-cyan-100/90">اختبار تفاعلي شامل — صح وغلط، اختيار من متعدد، ومراجعة</p>
+          </div>
+        </div>
+
+        <!-- Score Stats -->
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span class="bg-emerald-500/20 border border-emerald-300/35 text-emerald-100 px-2.5 py-1 rounded-lg flex items-center gap-1" title="الإجابات الصحيحة">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="stat-correct">0</span>
+          </span>
+          <span class="bg-rose-500/20 border border-rose-300/35 text-rose-100 px-2.5 py-1 rounded-lg flex items-center gap-1" title="الإجابات الخاطئة">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span id="stat-wrong">0</span>
+          </span>
+          <span class="bg-white/15 border border-white/25 text-white px-2.5 py-1 rounded-lg" title="نسبة الحل">
+            <span id="stat-score">0%</span>
+          </span>
+          <button id="btn-theme-toggle" type="button" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي"
+            class="bg-white/15 hover:bg-white/25 border border-white/25 text-white p-1.5 rounded-lg transition flex items-center justify-center">
+            <svg id="icon-moon" class="w-4 h-4 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
+            </svg>
+            <svg id="icon-sun" class="w-4 h-4 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-4">
+
+    <!-- Tabs Navigation -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3" id="mode-tabs" aria-label="أقسام الاختبار">
+      <!-- Filled dynamically -->
+    </nav>
+
+    <!-- Toolbar (Actions + Filter) -->
+    <div id="quiz-toolbar" class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-shuffle" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-slate-200 hover:border-[#0f4c5c] text-slate-700 px-3 py-1.5 rounded-lg transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          لخبطة الأسئلة
+        </button>
+        <button id="btn-wrong-only" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-slate-200 hover:border-rose-400 text-slate-700 px-3 py-1.5 rounded-lg transition">
+          <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="wrong-only-label">مراجعة الغلط فقط</span>
+        </button>
+        <button id="btn-map-toggle" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-slate-200 hover:border-[#0f4c5c] text-slate-700 px-3 py-1.5 rounded-lg transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h4v4H4V6zm6 0h4v4h-4V6zm6 0h4v4h-4V6zM4 14h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/></svg>
+          أرقام الأسئلة
+        </button>
+      </div>
+      <button id="btn-reset" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white border border-slate-200 hover:border-amber-500 hover:text-amber-700 text-slate-600 px-3 py-1.5 rounded-lg transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        إعادة القسم
+      </button>
+    </div>
+
+    <!-- Question Map Drawer (hidden by default) -->
+    <div id="question-map" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-600">انتقل لأي سؤال بسرعة:</span>
+        <div class="flex items-center gap-3 text-[11px] text-slate-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>صح</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>غلط</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>لسه</span>
+        </div>
+      </div>
+      <div id="question-map-grid" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Quiz View -->
+    <section id="quiz-view">
+      <!-- Progress bar -->
+      <div class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-sm mb-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+          <span id="progress-text">سؤال 1 من 41</span>
+          <span id="answered-text" class="text-[#0f4c5c]">تم حل 0 من 41</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-l from-[#0f4c5c] to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="question-card" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-7 animate-card">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="q-badge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-cyan-50 text-[#0f4c5c] border border-cyan-100">
+            صح وخطأ (نعم / لا)
+          </span>
+          <span id="q-source-num" class="text-xs font-semibold text-slate-400">رقم 1 في المذكرة</span>
+        </div>
+
+        <h2 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+          جاري تحميل السؤال...
+        </h2>
+
+        <!-- Options container -->
+        <div id="q-options" class="grid gap-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="q-feedback" class="hidden mt-5 rounded-xl p-4 border text-sm font-medium leading-relaxed"></div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between gap-3 mt-6 pt-5 border-t border-slate-100">
+          <button id="btn-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <span>السابق</span>
+          </button>
+          <button id="btn-finish" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
+            عرض النتيجة النهائية
+          </button>
+          <button id="btn-next" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0f4c5c] hover:bg-[#0a3642] text-white shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <span>التالي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Keyboard Hint -->
+      <p class="text-center text-xs text-slate-400 mt-3 hidden sm:block">
+        اختصار الكيبورد: الأرقام <strong>1–4</strong> للاختيار • <strong>Enter</strong> أو السهم اليسار للانتقال للسؤال التالي
+      </p>
+    </section>
+
+    <!-- Results View -->
+    <section id="results-view" class="hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center animate-card">
+        <div id="result-emoji" class="text-5xl mb-3">🎉</div>
+        <h2 id="result-title" class="text-2xl font-extrabold text-slate-900 mb-1">عاش يا بطل!</h2>
+        <p id="result-subtitle" class="text-sm text-slate-600 mb-6">خلصت القسم ده ودي نتيجتك:</p>
+
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div id="res-pct" class="text-2xl font-extrabold text-[#0f4c5c]">0%</div>
+            <div class="text-xs font-semibold text-slate-500">النسبة</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div id="res-correct" class="text-2xl font-extrabold text-emerald-700">0</div>
+            <div class="text-xs font-semibold text-emerald-600">صح</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+            <div id="res-wrong" class="text-2xl font-extrabold text-rose-700">0</div>
+            <div class="text-xs font-semibold text-rose-600">غلط</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+          <button id="btn-retry-wrong" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition hidden">
+            أعيد الأسئلة الغلط فقط
+          </button>
+          <button id="btn-retry-all" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0f4c5c] hover:bg-[#0a3642] text-white shadow-sm transition">
+            أعيد القسم من الأول
+          </button>
+        </div>
+
+        <div id="wrong-review-list" class="text-right max-w-2xl mx-auto space-y-3 mt-6 pt-6 border-t border-slate-100 hidden">
+          <h3 class="text-sm font-extrabold text-slate-800 mb-2">مراجعة سريعة للأسئلة اللي غلطت فيها:</h3>
+          <div id="wrong-review-items" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flashcards / Complete Section View -->
+    <section id="flashcards-view" class="hidden">
+      <div class="bg-white rounded-xl p-3 border border-slate-200/80 shadow-sm mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-700">
+          السؤال الأول (أكمل العبارات — 19 سؤالاً): اضغط على أي بطاقة لإظهار أو إخفاء الإجابة
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-fc-reveal-all" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-cyan-50 text-[#0f4c5c] border border-cyan-200 hover:bg-cyan-100 transition">
+            إظهار الكل
+          </button>
+          <button id="btn-fc-hide-all" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+            إخفاء الكل
+          </button>
+        </div>
+      </div>
+      <div id="flashcards-grid" class="grid sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- Footer Signature -->
+    <footer class="mt-8 text-center">
+      <p class="text-xs font-semibold tracking-wide text-slate-400">made by <span class="font-extrabold text-[#0f4c5c]">Antoniou</span></p>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. Complete Grounded Question Bank from the 10 Booklet Pages
+    // =========================================================
+
+    const TRUE_FALSE_QUESTIONS = [
+      { id: 'tf_1', num: '1', text: 'تعتمد صناعة الضيافة بشكل رئيسي على العنصر البشري المدرب.', answer: true, note: '' },
+      { id: 'tf_2', num: '2', text: 'يعتبر قسم الأغذية والمشروبات من أهم الأقسام المحققة للإيرادات في الفندق.', answer: true, note: '' },
+      { id: 'tf_3', num: '3', text: 'تعتبر الخدمة هي المنتج الرئيسي لصناعة الضيافة وهي منتج مادي وملموس.', answer: false, note: 'الصح: غير مادي وغير ملموس.' },
+      { id: 'tf_4', num: '4', text: 'يمكن التعامل مع قسم المكاتب الأمامية حتى قبل وصول النزيل إلى الفندق.', answer: true, note: 'عن طريق قسم الحجز والاستعلامات قبل الوصول.' },
+      { id: 'tf_5', num: '5', text: 'الغرفة المزدوجة (Double) هي غرفة تحتوي على سريرين صغيرين.', answer: false, note: 'الصح: تحتوي على سرير واحد كبير لفردين؛ أما التي تحتوي على سريرين فهي (Twin).' },
+      { id: 'tf_6', num: '6', text: 'يتميز النشاط الفندقي بالاستمرارية كما أنه يتأثر بالموسمية.', answer: true, note: '' },
+      { id: 'tf_7', num: '7', text: 'يستفيد كل من الفندق والمجتمع من الإنفاق السياحي.', answer: true, note: '' },
+      { id: 'tf_8', num: '8', text: 'الخدمة الفندقية قابلة للتخزين ويسهل نقلها من مكانها.', answer: false, note: 'الصح: لا تُخزَّن ولا تُنقَل من مكانها.' },
+      { id: 'tf_9', num: '9', text: 'تعاني الفنادق من مشكلة سرعة دوران العمالة.', answer: true, note: '' },
+      { id: 'tf_10', num: '10', text: 'يُقصد بمؤهلات العمل الفندقي المؤهل الدراسي فقط.', answer: false, note: 'الصح: تشمل المهارات واللغات والخبرة والسلوك والمظهر.' },
+      { id: 'tf_12', num: '12', text: 'يمكن وصف الضيافة بأنها صناعة متكاملة الأركان.', answer: true, note: '' },
+      { id: 'tf_13', num: '13', text: 'تتأثر صناعة الضيافة بالظروف السياسية والاقتصادية للدولة.', answer: true, note: '' },
+      { id: 'tf_14', num: '14', text: 'تتسم صناعة الضيافة بأنها صناعة موسمية وذات آثار مضاعفة.', answer: true, note: '' },
+      { id: 'tf_15', num: '15', text: 'معظم الخدمات الفندقية لا تُخزَّن ولا تُؤجَّل.', answer: true, note: '' },
+      { id: 'tf_16', num: '16', text: 'هناك علاقة بين حجم الاستثمارات ورتبة الفندق.', answer: true, note: '' },
+      { id: 'tf_17', num: '17', text: 'إرضاء العملاء من الأمور الصعب تحقيقها.', answer: true, note: '' },
+      { id: 'tf_18', num: '18', text: 'الفندق مؤسسة ذات نشاط ثابت ويصعب تحريكه.', answer: true, note: '' },
+      { id: 'tf_19', num: '19', text: 'تعتبر الخدمة جوهر صناعة الضيافة.', answer: true, note: '' },
+      { id: 'tf_20', num: '20', text: 'تحتاج صناعة الضيافة إلى استثمارات عالية.', answer: true, note: '' },
+      { id: 'tf_21', num: '21', text: 'تعتبر صناعة الضيافة صناعة كثيفة العمالة.', answer: true, note: '' },
+      { id: 'tf_22', num: '22', text: 'الخدمة هي المنتج غير المادي لصناعة الضيافة.', answer: true, note: '' },
+      { id: 'tf_23', num: '23', text: 'ما هو جيد للمجتمع، جيد للفندق والعكس صحيح.', answer: true, note: '' },
+      { id: 'tf_24', num: '24', text: 'تقوم بعض الفنادق بتعليم وتدريب أفراد المجتمع على الأنشطة المرتبطة بصناعة الضيافة.', answer: true, note: '' },
+      { id: 'tf_25', num: '25', text: 'يمكن وصف الفندق بأنه نظام رئيسي يتألف من عدد من الأنظمة الفرعية.', answer: true, note: '' },
+      { id: 'tf_27', num: '27', text: 'الأنشطة الفندقية متكاملة ومتداخلة مع بعضها البعض.', answer: true, note: '' },
+      { id: 'tf_28', num: '28', text: 'من الممكن أن يكون جزء من رأس مال الفندق عن طريق القروض البنكية.', answer: true, note: '' },
+      { id: 'tf_29', num: '29', text: 'هناك صعوبة في تحقيق نسبة إشغال كاملة (100%) في الفندق.', answer: true, note: '' },
+      { id: 'tf_30', num: '30', text: 'من مشاكل صناعة الضيافة تذبذب نسبة الإشغال.', answer: true, note: '' },
+      { id: 'tf_31', num: '31', text: 'يعتبر قسم التسويق قلب العمل الفندقي.', answer: false, note: 'الصح: قسم المكاتب الأمامية هو قلب العمل الفندقي.' },
+      { id: 'tf_32', num: '32', text: 'من مشاكل صناعة الضيافة صعوبة إرضاء العملاء.', answer: true, note: '' },
+      { id: 'tf_33', num: '33', text: 'تقع مهمة بيع الغرف على عاتق قسم المكاتب الأمامية.', answer: true, note: '' },
+      { id: 'tf_34', num: '34', text: 'ليس هناك شكل ثابت للهيكل التنظيمي لكل الفنادق.', answer: true, note: '' },
+      { id: 'tf_35', num: '35', text: 'لكل فندق هيكل تنظيمي خاص به.', answer: true, note: '' },
+      { id: 'tf_36', num: '36', text: 'يختلف شكل الهيكل التنظيمي من فندق إلى آخر.', answer: true, note: '' },
+      { id: 'tf_37', num: '37', text: 'أقسام المكاتب الأمامية والأمن والصيانة من الأقسام المحققة للإيراد بالفندق.', answer: false, note: 'الصح: الأمن والصيانة أقسام خدمية/داعمة وليست محققة للإيراد.' },
+      { id: 'tf_38', num: '38', text: 'صناعة الضيافة هي صناعة كثيفة العمالة، وكثيفة رأس المال أيضاً.', answer: true, note: '' },
+      { id: 'tf_39', num: '39', text: 'عدد الأقسام الإدارية في كل الفنادق ثابت ولا يمكن تغييره.', answer: false, note: 'الصح: يختلف حسب حجم الفندق وطبيعة تشغيله.' },
+      { id: 'tf_40', num: '40', text: 'العمل الفندقي يخضع للتطوير التكنولوجي باستمرار.', answer: true, note: '' },
+      { id: 'tf_41', num: '41', text: 'تُؤخذ نسبة الإشغال في الفندق كمقياس لنجاح الفندق.', answer: true, note: '' },
+      { id: 'tf_42', num: '42', text: 'مكونات العملية الإدارية السليمة هي التنظيم والتوجيه والتخطيط والرقابة على الترتيب.', answer: false, note: 'الصح بالترتيب: التخطيط، التنظيم، التوجيه، الرقابة.' },
+      { id: 'tf_43', num: '43', text: 'السعر الموسمي للغرف هو السعر الأقل خلال ذروة الموسم السياحي.', answer: false, note: 'الصح: في ذروة الموسم يكون السعر أعلى.' }
+    ].map(q => ({
+      ...q,
+      type: 'tf',
+      badge: 'صح وخطأ (نعم / لا)',
+      source: `السؤال الثاني • رقم ${q.num}`,
+      options: ['نعم (صح)', 'لا (غلط)'],
+      correctIndex: q.answer ? 0 : 1
+    }));
+
+    const DIRECT_MCQ_QUESTIONS = [
+      {
+        id: 'mcq_1', num: '1',
+        text: 'من الأقسام الفرعية لقسم المكاتب الأمامية:',
+        options: ['الاستقبال.', 'الاستعلامات.', 'الحجز.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: 'كلها أقسام فرعية تابعة للمكاتب الأمامية.'
+      },
+      {
+        id: 'mcq_2', num: '2',
+        text: 'يتكون قطاع الغرف في الفندق من:',
+        options: ['قسم واحد', 'قسمين', 'ثلاث أقسام', 'أربعة أقسام'],
+        correctIndex: 1,
+        note: 'القسمين هما: المكاتب الأمامية والإشراف الداخلي (Housekeeping).'
+      },
+      {
+        id: 'mcq_3', num: '3',
+        text: 'من أهم الخدمات التي يقدمها الفندق لنزلائه:',
+        options: ['الإقامة.', 'الأغذية والمشروبات.', 'الترفيه.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_4', num: '4',
+        text: 'تتمثل أهمية صناعة الضيافة في:',
+        options: ['توفير فرص عمل للشباب.', 'مصدر للعملة الصعبة للدولة.', 'تنمية المواقع الجغرافية التي ينشأ بها.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_5', num: '5',
+        text: 'يوصف الفندق بأنه منظمة:',
+        options: ['إدارية', 'اقتصادية', 'اجتماعية.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_6', num: '6',
+        text: 'يقصد بقواعد الضيافة المكتوبة والمحررة والموثقة:',
+        options: ['الاتيكيت.', 'البروتوكول', 'المجاملة.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: 'الإجابة المظللة في المذكرة هي «كل ما سبق» (تنبيه: في بعض المراجع يُخصَّص «البروتوكول» للقواعد الرسمية المكتوبة تحديداً).'
+      },
+      {
+        id: 'mcq_7', num: '7',
+        text: 'من أهم المشاكل التي تواجه صناعة الضيافة:',
+        options: ['صعوبة تحقيق رضاء العملاء', 'لا تحتاج إلى استثمارات مالية.', 'انخفاض سرعة دوران العمالة', 'كل ما سبق.'],
+        correctIndex: 0,
+        note: 'لأن صناعة الضيافة بالعكس تحتاج لاستثمارات عالية وتعاني من سرعة دوران العمالة.'
+      },
+      {
+        id: 'mcq_8', num: '8',
+        text: 'من الخدمات الفندقية التي تعطي أعلى عائد للفندق:',
+        options: ['الصيانة.', 'الأمن.', 'الأغذية والمشروبات', 'كل ما سبق.'],
+        correctIndex: 2,
+        note: 'الأمن والصيانة أقسام خدمية/داعمة وليست محققة للإيراد.'
+      },
+      {
+        id: 'mcq_9', num: '9',
+        text: 'من متطلبات النجاح في صناعة الضيافة:',
+        options: ['الخدمة الجيدة', 'إرضاء العملاء', 'حل المشكلات بأسلوب علمي', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_10', num: '10',
+        text: 'في العملية التسويقية يكون:',
+        options: ['العميل هو سيد السوق', 'المنتج هو سيد السوق', 'السعر هو سيد السوق', 'كل ما سبق خطأ'],
+        correctIndex: 0,
+        note: ''
+      },
+      {
+        id: 'mcq_11', num: '11',
+        text: 'من الأمور الصعبة التي تواجه صناعة الضيافة:',
+        options: ['تحقيق نسبة إشغال كاملة 100%.', 'قياس إرضاء العملاء', 'تقييم الخدمة الفندقية', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_12', num: '12',
+        text: 'من أهم خصائص الخدمة الفندقية أنها:',
+        options: ['غير ملموسة', 'يمكن نقلها', 'يمكن تخزينها', 'كل ما سبق.'],
+        correctIndex: 0,
+        note: 'الخدمة الفندقية غير ملموسة ولا تُخزَّن ولا تُنقَل من مكانها.'
+      },
+      {
+        id: 'mcq_13', num: '13',
+        text: 'القسم المسؤول عن بيع (تأجير) الغرف في الفنادق هو:',
+        options: ['قسم الإشراف الداخلي', 'قسم الأمن', 'قسم الموارد البشرية', 'قسم المكاتب الأمامية.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_14', num: '14',
+        text: 'من أهم العوامل التي تساعد على نجاح الفندق وتفضيله على الفنادق الأخرى:',
+        options: ['السعر التنافسي.', 'الموقع التنافسي.', 'الإعلان.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_15', num: '15',
+        text: 'من أهم المشاكل التي تواجه مديري الفنادق بالنسبة للعمالة هي:',
+        options: ['انخفاض سرعة دوران العمالة', 'ارتفاع سرعة دوران العمالة', 'ثبات سرعة دوران العمالة.', 'كل ما سبق.'],
+        correctIndex: 1,
+        note: ''
+      },
+      {
+        id: 'mcq_16', num: '16',
+        text: 'يترأس الهيكل التنظيمي للفندق:',
+        options: ['مدير الأغذية والمشروبات', 'مدير المكاتب الأمامية', 'المدير العام', 'مدير قطاع الغرف'],
+        correctIndex: 2,
+        note: ''
+      },
+      {
+        id: 'mcq_17', num: '17',
+        text: 'تحقيق الخدمة الجيدة أمر هام لكل من:',
+        options: ['الضيوف', 'القائمون على الخدمة', 'ملاك أو مديرو الفنادق', 'كل ما سبق'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_18', num: '18',
+        text: 'الذي يقوم بوضع الخطط والسياسات بالفندق هي:',
+        options: ['الإدارة العليا', 'الإدارة الوسطى', 'الإدارة الدنيا (إدارة المستوى الأول)', 'المشرفين.'],
+        correctIndex: 0,
+        note: ''
+      },
+      {
+        id: 'mcq_19', num: '19',
+        text: 'شكل الفندق كنظام يعني أن الفندق له:',
+        options: ['مدخلات', 'مخرجات', 'يتم به عملية تحويلية', 'كل ما سبق'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_20', num: '20',
+        text: 'القسم الذي يقوم بحجز وبيع (تأجير) الغرف بالفندق هو:',
+        options: ['قسم الإشراف الداخلي', 'قسم المكاتب الأمامية', 'قسم الموارد البشرية', 'كل الأقسام السابقة'],
+        correctIndex: 1,
+        note: ''
+      },
+      {
+        id: 'mcq_21', num: '21',
+        text: 'الجهات التي تستفيد من إنشاء فندق في مجتمع ما هي:',
+        options: ['الحي الذي يقام فيه الفندق.', 'المدينة التي يقام بها الفندق.', 'الدولة التي يوجد فيها الفندق.', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_22', num: '22',
+        text: 'القسم بالمطبخ المسؤول عن غسيل الأدوات يسمى:',
+        options: ['البار', 'الخباز', 'الاستيوارد', 'المغسلة.'],
+        correctIndex: 2,
+        note: ''
+      },
+      {
+        id: 'mcq_23', num: '23',
+        text: 'يتمثل العنصر البشري في صناعة الضيافة في:',
+        options: ['الضيوف', 'القائمين على الخدمة', 'مالكي الفنادق', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_24', num: '24',
+        text: 'يُطلق على الغرفة المزدوجة التي تحتوي على سريرين صغيرين متماثلين:',
+        options: ['Double.', 'Twin', 'Suite.', 'Single'],
+        correctIndex: 1,
+        note: 'أما الغرفة بسرير واحد كبير لفردين فهي (Double).'
+      },
+      {
+        id: 'mcq_25', num: '25',
+        text: 'تتأثر صناعة الضيافة بالظروف التالية بالدولة:',
+        options: ['السياسية فقط', 'الاقتصادية فقط', 'الأمنية فقط', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_26', num: '26',
+        text: 'الخدمة هي جوهر صناعة الضيافة ومقياس جودتها هو:',
+        options: ['زيادة المبيعات', 'زيادة الأرباح', 'رضاء العملاء', 'كل ما سبق.'],
+        correctIndex: 2,
+        note: ''
+      },
+      {
+        id: 'mcq_27', num: '27',
+        text: 'تتميز الضيافة بأنها صناعة:',
+        options: ['مركبة وكثيفة رأس المال', 'تشمل على أنشطة متكاملة ومتداخلة', 'ذات آثار مضاعفة', 'كل ما سبق'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_28', num: '28',
+        text: 'تحتاج الضيافة إلى مهارات في:',
+        options: ['مجال تقديم الخدمة', 'الإدارة الفندقية', 'البيع والتسويق', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_29', num: '29',
+        text: 'تواجه صناعة الضيافة صعوبة في:',
+        options: ['تحقيق نسبة إشغال كاملة 100%', 'تحقيق رضاء العملاء.', 'التسويق بسبب الموسمية', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      },
+      {
+        id: 'mcq_30', num: '30',
+        text: 'العمالة التي يحتاجها الفندق قد تكون:',
+        options: ['مدربة أو ماهرة', 'نصف مدربة أو نصف ماهرة', 'غير ماهرة', 'كل ما سبق.'],
+        correctIndex: 3,
+        note: ''
+      }
+    ].map(q => ({
+      ...q,
+      type: 'mcq',
+      badge: 'اختيار من متعدد',
+      source: `السؤال الخامس • رقم ${q.num}`
+    }));
+
+    const TERM_RAW = [
+      { id: 'tm_1', num: '1', text: 'من أكثر أقسام الفندق تعاملاً مع الضيوف.', answer: 'قسم المكاتب الأمامية / الأغذية والمشروبات', distractors: ['قسم الصيانة والهندسة', 'قسم الموارد البشرية (HR)', 'قسم الأمن (Security)'] },
+      { id: 'tm_2', num: '2', text: 'أول وآخر قسم يتعامل معه الضيف.', answer: 'قسم المكاتب الأمامية', distractors: ['قسم الإشراف الداخلي', 'قسم التسويق والمبيعات', 'المطبخ (إنتاج الطعام)'] },
+      { id: 'tm_3', num: '3', text: 'قلب العمل الفندقي (حلقة الوصل بين الأقسام).', answer: 'قسم المكاتب الأمامية', distractors: ['قسم التسويق والمبيعات', 'قسم الأمن (Security)', 'قسم الاستيوارد (Steward)'] },
+      { id: 'tm_4', num: '4', text: 'المحرك الرئيسي لبقية أقسام الفندق.', answer: 'الإدارة / العملية الإدارية', distractors: ['قائمة الطعام (Menu)', 'دوران العمالة', 'غرفة توأم (Twin Room)'] },
+      { id: 'tm_5', num: '5', text: 'المأوى أو النزل التي تُخصَّص لإقامة واستضافة الضيف.', answer: 'الفندق', distractors: ['المطعم', 'الاستيوارد', 'الوصفة القياسية'] },
+      { id: 'tm_6', num: '6', text: 'حُسن استقبال الضيف والترحيب به وخدمته.', answer: 'الضيافة', distractors: ['الرقابة (Control)', 'المزيج التسويقي', 'السعر الموسمي'] },
+      { id: 'tm_7', num: '7', text: 'نظام رئيسي يتكون من عدة نظم فرعية تقدم خدمات متعددة للضيف.', answer: 'الفندق (كنظام)', distractors: ['الهيكل التنظيمي', 'المطبخ (إنتاج الطعام)', 'قسم الاستعلامات'] },
+      { id: 'tm_8', num: '8', text: 'كافة الأنشطة التي تُقدَّم للضيف خلال فترة إقامته بالفندق وهي جوهر صناعة الضيافة.', answer: 'الخدمة الفندقية', distractors: ['الإقامة الكاملة (FB)', 'دوران العمالة', 'السعر الموسمي'] },
+      { id: 'tm_9', num: '9', text: 'قواعد مكتوبة تحدد سلوكيات المضيف ناحية الضيف.', answer: 'آداب الضيافة / البروتوكول / الإتيكيت', distractors: ['الوصفة القياسية', 'الهيكل التنظيمي', 'نصف إقامة (HB)'] },
+      { id: 'tm_10', num: '10', text: 'المنتج الرئيسي لصناعة الضيافة.', answer: 'الخدمة', distractors: ['الغرفة المزدوجة', 'قائمة الطعام', 'الإعلان الترويجي'] },
+      { id: 'tm_11', num: '11', text: 'الخدمة التي تتم في الحفلات والمناسبات وتكون بسعر موحد لكل الضيوف.', answer: 'خدمة الحفلات والمآدب (Banquets)', distractors: ['قائمة الطعام الاختيارية (À la carte)', 'الإقامة مع الإفطار (B&B)', 'خدمة الغرف'] },
+      { id: 'tm_12', num: '12', text: 'سعر الغرفة في ذروة الموسم السياحي.', answer: 'السعر الموسمي / سعر الذروة', distractors: ['نصف إقامة (HB)', 'الوصفة القياسية', 'سعر الجملة'] },
+      { id: 'tm_13', num: '13', text: 'القسم الفرعي في الفندق الذي يقوم بإعداد الأغذية.', answer: 'المطبخ (إنتاج الطعام)', distractors: ['المطعم (خدمة الطعام)', 'الاستيوارد (Steward)', 'قسم الإشراف الداخلي'] },
+      { id: 'tm_14', num: '14', text: 'القسم الفرعي في الفندق الذي يقوم بتقديم الأغذية.', answer: 'المطعم (خدمة الطعام)', distractors: ['المطبخ (إنتاج الطعام)', 'الاستيوارد (Steward)', 'قسم الصراف / الحسابات'] },
+      { id: 'tm_15', num: '15', text: 'القسم الفرعي في الفندق الذي يقوم بغسيل الأدوات.', answer: 'الاستيوارد (Steward)', distractors: ['قسم الإشراف الداخلي (Housekeeping)', 'المطعم (خدمة الطعام)', 'قسم الأمن (Security)'] },
+      { id: 'tm_16', num: '16', text: 'القسم الذي يقع على عاتقه تنظيف الغرف والأماكن العامة.', answer: 'قسم الإشراف الداخلي (Housekeeping)', distractors: ['الاستيوارد (Steward)', 'قسم المكاتب الأمامية', 'قسم الصيانة'] },
+      { id: 'tm_17a', num: '17 (أولاً)', text: 'الشخص الذي يترأس الهيكل التنظيمي بالفندق.', answer: 'المدير العام (General Manager)', distractors: ['رئيس الطهاة (Executive Chef)', 'مسؤول الاستعلامات', 'أمين الصندوق (Cashier)'] },
+      { id: 'tm_17b', num: '17 (ثانياً)', text: 'القسم الفرعي من المكاتب الأمامية الذي يقوم بتسوية حسابات العملاء عند المغادرة.', answer: 'قسم الصراف / الحسابات (Cashier)', distractors: ['قسم الاستعلامات (Information)', 'قسم الموارد البشرية (HR)', 'قسم الحجز (Reservation)'] },
+      { id: 'tm_18', num: '18', text: 'الغرفة المزدوجة التي تحتوي على سريرين.', answer: 'غرفة توأم (Twin Room)', distractors: ['غرفة مزدوجة (Double Room)', 'غرفة مفردة (Single)', 'جناح فندقي (Suite)'] },
+      { id: 'tm_19', num: '19', text: 'الغرفة المزدوجة التي تحتوي على سرير واحد كبير لفردين.', answer: 'غرفة مزدوجة (Double Room)', distractors: ['غرفة توأم (Twin Room)', 'غرفة مفردة (Single)', 'غرفة ثلاثية (Triple)'] },
+      { id: 'tm_20', num: '20', text: 'نظام الإقامة الذي يتضمن سعر الغرفة للمبيت وإفطار فقط.', answer: 'الإقامة مع الإفطار (B&B)', distractors: ['الإقامة الكاملة (Full Board – FB)', 'نصف إقامة (Half Board – HB)', 'الإقامة فقط (Room Only)'] },
+      { id: 'tm_21', num: '21', text: 'نظام الإقامة الذي يتضمن سعر الغرفة مع 3 وجبات كاملة.', answer: 'الإقامة الكاملة (Full Board – FB)', distractors: ['نصف إقامة (Half Board – HB)', 'الإقامة مع الإفطار (B&B)', 'قائمة الطعام الثابتة'] },
+      { id: 'tm_22', num: '22', text: 'نظام الإقامة الذي يتضمن سعر الغرفة مع إفطار وإحدى الوجبتين غداء أو عشاء.', answer: 'نصف إقامة (Half Board – HB)', distractors: ['الإقامة الكاملة (Full Board – FB)', 'الإقامة مع الإفطار (B&B)', 'خدمة الحفلات (Banquets)'] },
+      { id: 'tm_23', num: '23', text: 'القسم المعني باختيار العاملين من العنصر البشري وتدريبهم وتأهيلهم.', answer: 'قسم الموارد البشرية (HR)', distractors: ['قسم التسويق والمبيعات', 'قسم الأمن (Security)', 'قسم الإشراف الداخلي'] },
+      { id: 'tm_24', num: '24', text: 'القسم المسؤول عن تسويق كافة الخدمات بالفندق بهدف تنمية وزيادة إيراداته.', answer: 'قسم التسويق والمبيعات', distractors: ['قسم الموارد البشرية (HR)', 'قسم المكاتب الأمامية', 'قسم الصيانة'] },
+      { id: 'tm_25', num: '25', text: 'بيان بأنواع الطعام المتاحة في المطعم والتي تُقدَّم للضيف للاختيار فيما بينها.', answer: 'قائمة الطعام (Menu)', distractors: ['الوصفة القياسية (Standard Recipe)', 'الهيكل التنظيمي', 'بطاقة النزيل'] },
+      { id: 'tm_26', num: '26', text: 'القسم المسؤول عن توفير الأمن والأمان بالفندق.', answer: 'قسم الأمن (Security)', distractors: ['قسم الصيانة (الهندسة)', 'قسم الاستعلامات', 'قسم الإشراف الداخلي'] },
+      { id: 'tm_27', num: '27', text: 'القسم الفرعي للمكاتب الأمامية الذي يمد النزلاء بالمعلومات عن الفندق والمناطق المحيطة.', answer: 'قسم الاستعلامات (Information)', distractors: ['قسم الصراف / الحسابات (Cashier)', 'قسم الحجز (Reservation)', 'قسم الموارد البشرية'] },
+      { id: 'tm_28', num: '28', text: 'ظاهرة ترك العاملين في الفنادق لوظائفهم بعد فترة وجيزة من التحاقهم بالعمل.', answer: 'دوران العمالة (Labor Turnover)', distractors: ['تذبذب نسبة الإشغال', 'العملية الإدارية', 'الموسمية السياحية'] },
+      { id: 'tm_29', num: '29', text: 'الشخص الذي يترأس العمل والطهاة بالمطبخ في الفندق.', answer: 'رئيس الطهاة (Executive Chef)', distractors: ['المدير العام (General Manager)', 'مسؤول الاستيوارد', 'مدير الأغذية والمشروبات'] }
+    ];
+
+    const MATCH_RAW = [
+      { id: 'mt_1', num: '1', text: 'الخطوة أو المرحلة الأخيرة في العملية الإدارية', answer: 'الرقابة (Control)', distractors: ['التخطيط (Planning)', 'التنظيم (Organizing)', 'التوجيه (Directing)'] },
+      { id: 'mt_2', num: '2', text: 'مخطط بياني يوضح علاقات السلطة والأقسام بعضها ببعض', answer: 'الهيكل التنظيمي', distractors: ['المزيج التسويقي (4Ps)', 'قائمة الطعام (Menu)', 'الوصفة القياسية'] },
+      { id: 'mt_3', num: '3', text: 'قائمة تحتوي على نوع وأسعار الأطعمة التي تُقدَّم للضيف', answer: 'قائمة الطعام (Menu)', distractors: ['الوصفة القياسية (Standard Recipe)', 'الهيكل التنظيمي', 'الإقامة الكاملة (Full Board)'] },
+      { id: 'mt_4', num: '4', text: 'أول وآخر قسم يتعامل معه النزيل وهو قلب العمل الفندقي', answer: 'قسم المكاتب الأمامية', distractors: ['قسم الإشراف الداخلي', 'قسم التسويق (والمبيعات)', 'قسم الأمن (Security)'] },
+      { id: 'mt_5', num: '5', text: 'مهمة هذا القسم العمل على زيادة المبيعات وتنمية إيرادات الفندق', answer: 'قسم التسويق (والمبيعات)', distractors: ['قسم الموارد البشرية', 'قسم الصيانة (الهندسة)', 'قسم الإشراف الداخلي'] },
+      { id: 'mt_6', num: '6', text: 'البناء الهرمي الذي يوضح التسلسل الإداري بالفندق', answer: 'الهيكل التنظيمي', distractors: ['المدير العام', 'الضيافة', 'المزيج التسويقي'] },
+      { id: 'mt_7', num: '7', text: 'المزيج التسويقي للخدمات (Marketing Mix) المكون من أربعة عناصر', answer: '4Ps (المنتج، السعر، المكان، الترويج)', distractors: ['التخطيط، التنظيم، التوجيه، الرقابة', 'خدمة الحفلات / البوفيه', 'الوصفة القياسية'] },
+      { id: 'mt_8', num: '8', text: 'القسم المسؤول عن صيانة جميع الأجهزة بالفندق', answer: 'قسم الصيانة (الهندسة)', distractors: ['قسم الإشراف الداخلي', 'البار (أو قسم المشروبات)', 'قسم الصراف / الحسابات'] },
+      { id: 'mt_9', num: '9', text: 'قسم بالمطبخ يختص بتحضير وتجهيز المشروبات فقط', answer: 'البار (أو قسم المشروبات)', distractors: ['قسم الصيانة (الهندسة)', 'قسم الإشراف الداخلي', 'قسم التسويق (والمبيعات)'] },
+      { id: 'mt_10', num: '10', text: 'بيان أو بطاقة بالمطبخ توضح الطريقة التفصيلية والقياسية لتحضير الأطباق', answer: 'الوصفة القياسية (Standard Recipe)', distractors: ['قائمة الطعام (Menu)', 'البروتوكول / الإتيكيت', 'خدمة الحفلات / البوفيه'] },
+      { id: 'mt_11', num: '11', text: 'المنتج الرئيسي وهي جوهر صناعة الضيافة', answer: 'الخدمة', distractors: ['غرفة مزدوجة (Double Room)', 'قائمة الطعام (Menu)', 'الإقامة الكاملة (Full Board)'] },
+      { id: 'mt_12', num: '12', text: 'قواعد مكتوبة تحدد سلوكيات المضيف ناحية الضيف', answer: 'البروتوكول / الإتيكيت / قواعد الضيافة', distractors: ['الوصفة القياسية', 'الهيكل التنظيمي', 'الرقابة (Control)'] },
+      { id: 'mt_13', num: '13', text: 'عملية تهدف إلى إتمام العملية التبادلية بين العميل والفندق', answer: 'التسويق (أو البيع)', distractors: ['الرقابة (Control)', 'الضيافة', 'الصيانة'] },
+      { id: 'mt_14', num: '14', text: 'القسم المسؤول عن نظافة غرفة الضيف', answer: 'قسم الإشراف الداخلي', distractors: ['قسم المكاتب الأمامية', 'قسم الصيانة (الهندسة)', 'قسم الموارد البشرية'] },
+      { id: 'mt_15', num: '15', text: 'حُسن استقبال وخدمة الضيف', answer: 'الضيافة', distractors: ['التسويق (أو البيع)', 'الرقابة (Control)', 'المزيج التسويقي'] },
+      { id: 'mt_16', num: '16', text: 'غرفة الإقامة التي تحتوي على سرير كبير يتسع لفردين', answer: 'غرفة مزدوجة (Double Room)', distractors: ['غرفة توأم (Twin Room)', 'غرفة مفردة', 'جناح'] },
+      { id: 'mt_17', num: '17', text: 'القسم الفرعي من المكاتب الأمامية المسؤول عن تسوية حسابات النزلاء', answer: 'قسم الصراف / الحسابات (Cashier)', distractors: ['قسم الاستعلامات', 'قسم الحجز', 'قسم التسويق'] },
+      { id: 'mt_18', num: '18', text: 'الشخص الذي يترأس الهيكل التنظيمي', answer: 'المدير العام', distractors: ['رئيس الطهاة', 'أمين الصندوق', 'مدير الأمن'] },
+      { id: 'mt_19', num: '19', text: 'نوع من الخدمة يمر فيه الشخص على الموائد لاختيار الأطعمة وبسعر موحد', answer: 'خدمة الحفلات / البوفيه', distractors: ['قائمة الطعام الاختيارية', 'الإقامة مع الإفطار', 'الوصفة القياسية'] },
+      { id: 'mt_20', num: '20', text: 'نظام إقامة بالفندق يشمل المبيت + الوجبات الثلاثة', answer: 'الإقامة الكاملة (Full Board)', distractors: ['نصف إقامة (Half Board)', 'الإقامة مع الإفطار (B&B)', 'خدمة الحفلات / البوفيه'] },
+      { id: 'mt_21', num: '21', text: 'قسم بالفندق يعهد إليه نظافة غرف النزلاء', answer: 'قسم الإشراف الداخلي', distractors: ['قسم المكاتب الأمامية', 'قسم الصيانة (الهندسة)', 'البار (أو قسم المشروبات)'] },
+      { id: 'mt_22', num: '22', text: 'مسؤولية هذا القسم توظيف وتدريب ما يحتاجه الفندق من عمالة', answer: 'قسم الموارد البشرية', distractors: ['قسم التسويق (والمبيعات)', 'قسم الصيانة (الهندسة)', 'قسم المكاتب الأمامية'] },
+      { id: 'mt_23', num: '23', text: 'البناء أو الإطار الهرمي الذي يحدد التركيب الداخلي للفنادق والعلاقة بين الأقسام', answer: 'الهيكل التنظيمي', distractors: ['المزيج التسويقي', 'العملية الإدارية', 'قائمة الطعام (Menu)'] },
+      { id: 'mt_24', num: '24', text: 'أول وآخر قسم يتعامل معه النزيل في الفندق', answer: 'قسم المكاتب الأمامية', distractors: ['قسم الإشراف الداخلي', 'قسم الموارد البشرية', 'قسم الصيانة'] },
+      { id: 'mt_25', num: '25', text: 'يتكون من أربعة عناصر يُطلق عليها 4Ps', answer: 'المزيج التسويقي', distractors: ['العملية الإدارية', 'الهيكل التنظيمي', 'قطاع الغرف'] }
+    ];
+
+    const COMPLETE_FLASHCARDS = [
+      { num: '1', q: 'يحمل الهيكل التنظيمي للفندق المعلومات الآتية:', a: ['أ. الأقسام الإدارية والتنفيذية والفرعية.', 'ب. خطوط الاتصال وتوزيع المسؤوليات والوظائف.', 'ج. علاقات السلطة والتبعية.'] },
+      { num: '2', q: 'من الأماكن الخارجية والمسؤول عن نظافتها قسم الإشراف الداخلي:', a: ['أ. حمامات السباحة.', 'ب. المداخل والحدائق والممرات الخارجية.', 'ج. مواقف السيارات والساحات المحيطة بالفندق.'] },
+      { num: '3', q: 'يتكون المزيج التسويقي من أربعة عناصر رئيسية تسمى (4Ps) هي:', a: ['أ. المنتج (Product).', 'ب. السعر (Price).', 'ج. المكان أو التوزيع (Place).', 'د. الترويج (Promotion).'] },
+      { num: '4', q: 'من ضمن الأقسام التي تدر أعلى عائد للفندق:', a: ['أ. قسم الأغذية والمشروبات.', 'ب. قسم المكاتب الأمامية / قطاع الغرف.'] },
+      { num: '5', q: 'يحتاج الفندق لتحقيق الأهداف المخطط لها موارد:', a: ['أ. مادية.', 'ب. بشرية.', 'ج. مالية (ومعلوماتية).'] },
+      { num: '6', q: 'تتلخص عوامل نجاح صناعة الضيافة في:', a: ['أ. تقديم خدمة عالية الجودة وإرضاء العملاء.', 'ب. حسن إدارة الموارد البشرية والمالية والتسويق الفعّال.', 'ج. التغلب على الأزمات بأسلوب علمي.'] },
+      { num: '7', q: 'تمر العملية الإدارية في الفنادق بأربعة مراحل على الترتيب وهي:', a: ['أ. التخطيط (Planning).', 'ب. التنظيم (Organizing).', 'ج. التوجيه (Directing).', 'د. الرقابة (Control).'] },
+      { num: '8', q: 'يتمثل العنصر البشري في صناعة الضيافة في:', a: ['أ. العاملون / القائمون على تقديم الخدمة.', 'ب. الضيوف / النزلاء.', 'ج. مالكي أو مديري الفنادق.'] },
+      { num: '9', q: 'من أمثلة جمعيات الفنادق الدولية:', a: ['أ. الاتحاد الدولي للفنادق والمطاعم (IH&RA).', 'ب. منظمة السياحة العالمية (WTO).'] },
+      { num: '10', q: 'يتكون قطاع الغرف في الفنادق من قسمين رئيسيين هما:', a: ['أ. قسم المكاتب الأمامية.', 'ب. قسم الإشراف الداخلي (Housekeeping).'] },
+      { num: '11', q: 'من ضمن الأقسام الفرعية لقسم المكاتب الأمامية:', a: ['أ. قسم الحجز (Reservation).', 'ب. قسم الاستقبال (Reception).', 'ج. قسم الاستعلامات أو الصراف / الحسابات (Information / Cashier).'] },
+      { num: '12', q: 'يضم قسم الأغذية والمشروبات عدة فروع منها:', a: ['أ. قسم إنتاج الطعام (المطبخ).', 'ب. قسم تقديم الطعام (المطعم / الخدمة).', 'ج. قسم التجهيز وغسيل الأدوات ويُسمى: الاستيوارد (Steward).'] },
+      { num: '13', q: 'من أهم الأهداف التي يحققها استخدام الوصفة القياسية:', a: ['أ. ضمان التكرارية.', 'ب. ضمان الجودة والثبات في مستوى الطبق.', 'ج. التحكم في التكاليف والكميات.'] },
+      { num: '14', q: 'تتكون قائمة الطعام من سبعة مكونات رئيسية:', a: ['أ. فواتح الشهية.', 'ب. الحساء (الشوربات).', 'ج. السلطات.', 'د. الأطباق الرئيسية.', 'هـ. الأطباق الجانبية.', 'و. الحلويات.', 'ز. المشروبات.'] },
+      { num: '15', q: 'من أشهر أنواع قوائم الطعام:', a: ["أ. قائمة الطعام المحددة أو الثابتة (Table d'hôte).", 'ب. قائمة الطعام الاختيارية أو حسب الطلب (À la carte).', 'ج. قائمة الطعام الدورية / المتغيرة (Cycle menu).'] },
+      { num: '16', q: 'من ضمن المؤهلات المطلوبة للعمل في الفنادق:', a: ['أ. مهارات التواصل واللغات وحسن المظهر والسلوك.', 'ب. الخبرة أو التدريب المهني المناسب.', 'ج. مؤهل دراسي مناسب.'] },
+      { num: '17', q: 'مدير الفندق الناجح يحاول تحقيق المعادلة الصعبة في العملية الإدارية والتي تشمل:', a: ['أ. خفض التكاليف.', 'ب. زيادة الإيرادات / تحسين الكفاءة.', 'ج. المحافظة على جودة الخدمة وإرضاء العملاء.'] },
+      { num: '18', q: 'العملية الإدارية الناجحة في الفنادق هامة من الجوانب الآتية:', a: ['أ. الجانب الاقتصادي / المالي.', 'ب. الجانب التنظيمي أو التشغيلي.', 'ج. الجانب السلوكي.'] },
+      { num: '19', q: 'من ضمن الأنشطة الفندقية الحديثة التي تدر دخلاً للفنادق:', a: ['أ. المعارض والمهرجانات.', 'ب. المؤتمرات والاجتماعات والفعاليات الخاصة.', 'ج. برامج الولاء والعضويات أو الخدمات الترفيهية والصحية المتخصصة.'] }
+    ];
+
+    // Deterministic seeded shuffle helper for converting Term/Match into stable 4-option MCQs
+    function seededShuffle(arr, seedStr) {
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+        hash |= 0;
+      }
+      const res = arr.slice();
+      for (let i = res.length - 1; i > 0; i--) {
+        hash = (hash * 1664525 + 1013904223) | 0;
+        const j = Math.abs(hash) % (i + 1);
+        [res[i], res[j]] = [res[j], res[i]];
+      }
+      return res;
+    }
+
+    function buildFromRaw(rawList, type, badge, sectionTitle) {
+      return rawList.map(item => {
+        const allOpts = seededShuffle([item.answer, ...item.distractors], item.id);
+        return {
+          id: item.id,
+          num: item.num,
+          type,
+          badge,
+          source: `${sectionTitle} • رقم ${item.num}`,
+          text: item.text,
+          options: allOpts,
+          correctIndex: allOpts.indexOf(item.answer),
+          note: ''
+        };
+      });
+    }
+
+    const TERM_QUESTIONS = buildFromRaw(TERM_RAW, 'term', 'المصطلح العلمي (اختيار)', 'السؤال الثالث');
+    const MATCH_QUESTIONS = buildFromRaw(MATCH_RAW, 'match', 'توصيل (اختيار)', 'السؤال الرابع');
+    const ALL_QUIZ_QUESTIONS = [
+      ...TRUE_FALSE_QUESTIONS,
+      ...DIRECT_MCQ_QUESTIONS,
+      ...TERM_QUESTIONS,
+      ...MATCH_QUESTIONS
+    ];
+
+    const TABS = [
+      { id: 'tf', label: 'صح وخطأ', count: TRUE_FALSE_QUESTIONS.length, questions: TRUE_FALSE_QUESTIONS },
+      { id: 'mcq', label: 'اختيار من متعدد', count: DIRECT_MCQ_QUESTIONS.length, questions: DIRECT_MCQ_QUESTIONS },
+      { id: 'term', label: 'المصطلح العلمي', count: TERM_QUESTIONS.length, questions: TERM_QUESTIONS },
+      { id: 'match', label: 'التوصيل', count: MATCH_QUESTIONS.length, questions: MATCH_QUESTIONS },
+      { id: 'all', label: 'اختبار شامل', count: ALL_QUIZ_QUESTIONS.length, questions: ALL_QUIZ_QUESTIONS },
+      { id: 'flash', label: 'أكمل (بطاقات)', count: COMPLETE_FLASHCARDS.length, isFlashcards: true }
+    ];
+
+    const STORAGE_KEY = 'hospitality_quiz_2027_v2';
+
+    // =========================================================
+    // 2. App State
+    // =========================================================
+    let state = {
+      activeTab: 'tf',
+      answers: {},       // { [qId]: selectedOptionIndex }
+      revealedCards: {}, // { [num]: boolean }
+      currentIndex: 0,
+      wrongOnly: false,
+      orderMap: {},      // { [tabId]: [qId, ...] }
+      showResults: false,
+      darkMode: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.answers = parsed.answers || {};
+            state.revealedCards = parsed.revealedCards || {};
+            if (parsed.activeTab && TABS.some(t => t.id === parsed.activeTab)) {
+              state.activeTab = parsed.activeTab;
+            }
+            state.darkMode = !!parsed.darkMode;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          revealedCards: state.revealedCards,
+          activeTab: state.activeTab,
+          darkMode: state.darkMode
+        }));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 3. Helpers
+    // =========================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function getActiveTabObj() {
+      return TABS.find(t => t.id === state.activeTab) || TABS[0];
+    }
+
+    function getActiveQuestions() {
+      const tab = getActiveTabObj();
+      if (tab.isFlashcards) return [];
+      let list = tab.questions.slice();
+      if (state.orderMap[tab.id]) {
+        const mapById = Object.fromEntries(list.map(q => [q.id, q]));
+        list = state.orderMap[tab.id].map(id => mapById[id]).filter(Boolean);
+      }
+      if (state.wrongOnly) {
+        list = list.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.correctIndex);
+      }
+      return list;
+    }
+
+    function getTabStats(tabId) {
+      const tab = TABS.find(t => t.id === tabId);
+      if (!tab || tab.isFlashcards) return { total: 0, answered: 0, correct: 0, wrong: 0 };
+      let correct = 0, wrong = 0;
+      tab.questions.forEach(q => {
+        const ans = state.answers[q.id];
+        if (ans !== undefined) {
+          if (ans === q.correctIndex) correct++;
+          else wrong++;
+        }
+      });
+      return { total: tab.questions.length, answered: correct + wrong, correct, wrong };
+    }
+
+    // =========================================================
+    // 4. Rendering
+    // =========================================================
+    function renderHeaderStats() {
+      const tab = getActiveTabObj();
+      const targetTabId = tab.isFlashcards ? 'all' : tab.id;
+      const stats = getTabStats(targetTabId);
+      document.getElementById('stat-correct').textContent = stats.correct;
+      document.getElementById('stat-wrong').textContent = stats.wrong;
+      const pct = stats.answered > 0 ? Math.round((stats.correct / stats.answered) * 100) : 0;
+      document.getElementById('stat-score').textContent = pct + '%';
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('mode-tabs');
+      container.innerHTML = TABS.map(tab => {
+        const active = tab.id === state.activeTab;
+        const baseCls = active
+          ? 'tab-active'
+          : 'bg-white text-slate-700 border-slate-200 hover:border-[#0f4c5c]/60';
+        return `
+          <button type="button" data-tab="${tab.id}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${baseCls}">
+            <span>${tab.label}</span>
+            <span class="text-[11px] px-1.5 py-0.5 rounded-md ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${tab.count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          state.currentIndex = 0;
+          state.wrongOnly = false;
+          state.showResults = false;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderQuestionMap(questions) {
+      const grid = document.getElementById('question-map-grid');
+      grid.innerHTML = questions.map((q, idx) => {
+        const ans = state.answers[q.id];
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+        if (ans !== undefined) {
+          cls = ans === q.correctIndex
+            ? 'bg-emerald-500 text-white border-emerald-600'
+            : 'bg-rose-500 text-white border-rose-600';
+        }
+        const ring = idx === state.currentIndex ? 'ring-2 ring-amber-400 ring-offset-1' : '';
+        return `<button type="button" data-qidx="${idx}" class="w-8 h-8 rounded-lg text-xs font-bold border transition ${cls} ${ring}">${idx + 1}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('button[data-qidx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = parseInt(btn.dataset.qidx, 10);
+          state.showResults = false;
+          renderAll();
+        });
+      });
+    }
+
+    function renderQuizView() {
+      const tab = getActiveTabObj();
+      const questions = getActiveQuestions();
+      const toolbar = document.getElementById('quiz-toolbar');
+      const quizView = document.getElementById('quiz-view');
+      const resultsView = document.getElementById('results-view');
+      const flashView = document.getElementById('flashcards-view');
+
+      if (tab.isFlashcards) {
+        toolbar.classList.add('hidden');
+        document.getElementById('question-map').classList.add('hidden');
+        quizView.classList.add('hidden');
+        resultsView.classList.add('hidden');
+        flashView.classList.remove('hidden');
+        renderFlashcards();
+        return;
+      }
+
+      toolbar.classList.remove('hidden');
+      flashView.classList.add('hidden');
+
+      const stats = getTabStats(tab.id);
+      const wrongOnlyBtn = document.getElementById('btn-wrong-only');
+      const wrongOnlyLabel = document.getElementById('wrong-only-label');
+      if (state.wrongOnly) {
+        wrongOnlyBtn.classList.add('bg-rose-50', 'border-rose-400', 'text-rose-700');
+        wrongOnlyBtn.classList.remove('bg-white', 'border-slate-200', 'text-slate-700');
+        wrongOnlyLabel.textContent = `إلغاء الفلتر (${stats.wrong} غلط)`;
+      } else {
+        wrongOnlyBtn.classList.remove('bg-rose-50', 'border-rose-400', 'text-rose-700');
+        wrongOnlyBtn.classList.add('bg-white', 'border-slate-200', 'text-slate-700');
+        wrongOnlyLabel.textContent = stats.wrong > 0 ? `مراجعة الغلط فقط (${stats.wrong})` : 'مراجعة الغلط فقط';
+      }
+
+      if (state.showResults) {
+        quizView.classList.add('hidden');
+        resultsView.classList.remove('hidden');
+        renderResults(tab);
+        return;
+      }
+
+      resultsView.classList.add('hidden');
+      quizView.classList.remove('hidden');
+
+      if (questions.length === 0) {
+        state.wrongOnly = false;
+        showToast('مفيش أسئلة غلط في القسم ده — ممتاز!');
+        renderAll();
+        return;
+      }
+
+      if (state.currentIndex >= questions.length) state.currentIndex = questions.length - 1;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = questions[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const isAnswered = userAns !== undefined;
+
+      // Progress
+      document.getElementById('progress-text').textContent = `سؤال ${state.currentIndex + 1} من ${questions.length}`;
+      const tabAnswered = questions.filter(x => state.answers[x.id] !== undefined).length;
+      document.getElementById('answered-text').textContent = `تم حل ${tabAnswered} من ${questions.length}`;
+      const pct = questions.length > 0 ? Math.round((tabAnswered / questions.length) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      renderQuestionMap(questions);
+
+      // Card content
+      document.getElementById('q-badge').textContent = q.badge;
+      document.getElementById('q-source-num').textContent = q.source;
+      document.getElementById('q-text').textContent = q.text;
+
+      // Options
+      const optsEl = document.getElementById('q-options');
+      const isTF = q.type === 'tf';
+      optsEl.className = isTF ? 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' : 'grid gap-3';
+      const letters = ['أ', 'ب', 'ج', 'د'];
+
+      optsEl.innerHTML = q.options.map((optText, idx) => {
+        let extraCls = 'bg-slate-50/70 border-slate-200 text-slate-800';
+        let iconHtml = '';
+
+        if (isAnswered) {
+          if (idx === q.correctIndex) {
+            extraCls = 'option-correct';
+            iconHtml = `<svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          } else if (idx === userAns && userAns !== q.correctIndex) {
+            extraCls = 'option-wrong';
+            iconHtml = `<svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+          } else {
+            extraCls = 'bg-slate-50 border-slate-200 text-slate-500 option-dimmed';
+          }
+        } else if (isTF) {
+          extraCls = idx === 0
+            ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900 hover:bg-emerald-50'
+            : 'bg-rose-50/50 border-rose-200 text-rose-900 hover:bg-rose-50';
+        }
+
+        const badgeContent = isTF
+          ? (idx === 0 ? '✓' : '✕')
+          : letters[idx];
+
+        const badgeCls = isAnswered && idx === q.correctIndex
+          ? 'bg-emerald-600 text-white'
+          : isAnswered && idx === userAns && userAns !== q.correctIndex
+            ? 'bg-rose-600 text-white'
+            : isTF
+              ? (idx === 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white')
+              : 'bg-white text-[#0f4c5c] border border-slate-200';
+
+        return `
+          <button type="button" data-opt="${idx}" ${isAnswered ? 'disabled' : ''}
+            class="option-btn w-full text-right flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border-2 font-bold text-sm sm:text-base ${extraCls}">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg text-sm font-extrabold flex items-center justify-center shrink-0 ${badgeCls}">${badgeContent}</span>
+              <span class="leading-snug">${optText}</span>
+            </span>
+            ${iconHtml}
+          </button>
+        `;
+      }).join('');
+
+      if (!isAnswered) {
+        optsEl.querySelectorAll('button[data-opt]').forEach(btn => {
+          btn.addEventListener('click', () => handleSelectOption(q, parseInt(btn.dataset.opt, 10)));
+        });
+      }
+
+      // Feedback
+      const fb = document.getElementById('q-feedback');
+      if (isAnswered) {
+        const isCorrect = userAns === q.correctIndex;
+        fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+        if (isCorrect) {
+          fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          fb.innerHTML = `<div class="font-extrabold mb-0.5">✅ إجابة صحيحة! عاش</div>${q.note ? `<div class="text-xs sm:text-sm opacity-90">${q.note}</div>` : ''}`;
+        } else {
+          fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+          fb.innerHTML = `<div class="font-extrabold mb-0.5">❌ إجابة غير صحيحة</div><div class="text-xs sm:text-sm">الإجابة الصحيحة: <strong>${q.options[q.correctIndex]}</strong>${q.note ? `<br/><span>${q.note}</span>` : ''}</div>`;
+        }
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      // Prev / Next / Finish buttons
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === questions.length - 1;
+      const nextBtn = document.getElementById('btn-next');
+      const finishBtn = document.getElementById('btn-finish');
+
+      if (isLast) {
+        nextBtn.classList.add('hidden');
+        finishBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+        finishBtn.classList.add('hidden');
+      }
+    }
+
+    function handleSelectOption(question, optionIdx) {
+      if (state.answers[question.id] !== undefined) return;
+      state.answers[question.id] = optionIdx;
+      saveState();
+      renderAll();
+    }
+
+    function renderResults(tab) {
+      const stats = getTabStats(tab.id);
+      const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+      document.getElementById('res-pct').textContent = pct + '%';
+      document.getElementById('res-correct').textContent = stats.correct;
+      document.getElementById('res-wrong').textContent = stats.wrong;
+
+      let emoji = '💪', title = 'كويس جداً — كمل مراجعة!';
+      if (pct === 100) { emoji = '🏆'; title = 'الدرجة النهائية! أسطورة بجد!'; }
+      else if (pct >= 85) { emoji = '🎉'; title = 'ممتاز جداً! فاضلك تكّة وتقفلها'; }
+      else if (pct >= 70) { emoji = '👏'; title = 'شغل حلو! راجع الغلط بس وهتظبطها'; }
+      else if (stats.answered === 0) { emoji = '📝'; title = 'لسه محلّتش أسئلة في القسم ده'; }
+
+      document.getElementById('result-emoji').textContent = emoji;
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-subtitle').textContent = `قسم «${tab.label}» — حلّيت ${stats.answered} من أصل ${stats.total} سؤال`;
+
+      const retryWrongBtn = document.getElementById('btn-retry-wrong');
+      const wrongList = tab.questions.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.correctIndex);
+      const reviewWrap = document.getElementById('wrong-review-list');
+      const reviewItems = document.getElementById('wrong-review-items');
+
+      if (wrongList.length > 0) {
+        retryWrongBtn.classList.remove('hidden');
+        reviewWrap.classList.remove('hidden');
+        reviewItems.innerHTML = wrongList.map(q => `
+          <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 text-sm">
+            <div class="text-[11px] font-bold text-rose-500 mb-1">${q.source}</div>
+            <div class="font-bold text-slate-900 mb-1.5">${q.text}</div>
+            <div class="text-xs text-rose-700">إجابتك: <strong>${q.options[state.answers[q.id]]}</strong></div>
+            <div class="text-xs text-emerald-800 mt-0.5">الصح: <strong>${q.options[q.correctIndex]}</strong></div>
+            ${q.note ? `<div class="text-xs text-slate-600 mt-1">${q.note}</div>` : ''}
+          </div>
+        `).join('');
+      } else {
+        retryWrongBtn.classList.add('hidden');
+        reviewWrap.classList.add('hidden');
+      }
+    }
+
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      grid.innerHTML = COMPLETE_FLASHCARDS.map(card => {
+        const revealed = !!state.revealedCards[card.num];
+        return `
+          <button type="button" data-fc="${card.num}"
+            class="text-right bg-white rounded-2xl border ${revealed ? 'border-[#0f4c5c] shadow-md' : 'border-slate-200 shadow-sm hover:border-[#0f4c5c]/60'} p-4 transition flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">سؤال ${card.num}</span>
+                <span class="text-[11px] font-bold ${revealed ? 'text-[#0f4c5c]' : 'text-slate-400'}">${revealed ? 'اضغط للإخفاء' : 'اضغط لإظهار الإجابة'}</span>
+              </div>
+              <div class="text-sm font-bold text-slate-900 leading-relaxed">${card.q}</div>
+            </div>
+            <div class="flashcard-body ${revealed ? 'block' : 'hidden'} pt-3 border-t border-slate-100">
+              <ul class="space-y-1.5 text-xs sm:text-sm font-semibold text-emerald-900 bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+                ${card.a.map(line => `<li>${line}</li>`).join('')}
+              </ul>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-fc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const num = btn.dataset.fc;
+          state.revealedCards[num] = !state.revealedCards[num];
+          saveState();
+          renderFlashcards();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderHeaderStats();
+      renderTabs();
+      renderQuizView();
+    }
+
+    // =========================================================
+    // 5. Event Listeners
+    // =========================================================
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderAll();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const qs = getActiveQuestions();
+      if (state.currentIndex < qs.length - 1) {
+        state.currentIndex++;
+        renderAll();
+      }
+    });
+
+    document.getElementById('btn-finish').addEventListener('click', () => {
+      state.showResults = true;
+      renderAll();
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      const tab = getActiveTabObj();
+      if (tab.isFlashcards) return;
+      const ids = tab.questions.map(q => q.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      state.orderMap[tab.id] = ids;
+      state.currentIndex = 0;
+      state.showResults = false;
+      showToast('تمت لخبطة ترتيب الأسئلة بنجاح!');
+      renderAll();
+    });
+
+    document.getElementById('btn-wrong-only').addEventListener('click', () => {
+      const tab = getActiveTabObj();
+      const stats = getTabStats(tab.id);
+      if (!state.wrongOnly && stats.wrong === 0) {
+        showToast('مفيش إجابات غلط حالياً للمراجعة');
+        return;
+      }
+      state.wrongOnly = !state.wrongOnly;
+      state.currentIndex = 0;
+      state.showResults = false;
+      renderAll();
+    });
+
+    document.getElementById('btn-map-toggle').addEventListener('click', () => {
+      document.getElementById('question-map').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      const tab = getActiveTabObj();
+      if (tab.isFlashcards) return;
+      tab.questions.forEach(q => { delete state.answers[q.id]; });
+      state.currentIndex = 0;
+      state.wrongOnly = false;
+      state.showResults = false;
+      saveState();
+      showToast(`تم تصفير قسم «${tab.label}»`);
+      renderAll();
+    });
+
+    document.getElementById('btn-retry-all').addEventListener('click', () => {
+      const tab = getActiveTabObj();
+      tab.questions.forEach(q => { delete state.answers[q.id]; });
+      state.currentIndex = 0;
+      state.wrongOnly = false;
+      state.showResults = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-retry-wrong').addEventListener('click', () => {
+      const tab = getActiveTabObj();
+      const wrongIds = tab.questions
+        .filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.correctIndex)
+        .map(q => q.id);
+      wrongIds.forEach(id => { delete state.answers[id]; });
+      state.orderMap[tab.id] = wrongIds.concat(tab.questions.map(q => q.id).filter(id => !wrongIds.includes(id)));
+      state.currentIndex = 0;
+      state.wrongOnly = false;
+      state.showResults = false;
+      saveState();
+      showToast(`يلا نعيد ${wrongIds.length} أسئلة اللي غلطت فيهم!`);
+      renderAll();
+    });
+
+    document.getElementById('btn-fc-reveal-all').addEventListener('click', () => {
+      COMPLETE_FLASHCARDS.forEach(c => { state.revealedCards[c.num] = true; });
+      saveState();
+      renderFlashcards();
+    });
+
+    document.getElementById('btn-fc-hide-all').addEventListener('click', () => {
+      state.revealedCards = {};
+      saveState();
+      renderFlashcards();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      const tab = getActiveTabObj();
+      if (tab.isFlashcards || state.showResults) return;
+      const qs = getActiveQuestions();
+      const q = qs[state.currentIndex];
+      if (!q) return;
+
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < q.options.length && state.answers[q.id] === undefined) {
+          handleSelectOption(q, idx);
+        }
+      } else if (e.key === 'Enter' || e.key === 'ArrowLeft') {
+        if (state.currentIndex < qs.length - 1) {
+          state.currentIndex++;
+          renderAll();
+        } else {
+          state.showResults = true;
+          renderAll();
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderAll();
+        }
+      }
+    });
+
+    function applyTheme() {
+      const isDark = !!state.darkMode;
+      document.body.classList.toggle('dark', isDark);
+      const moon = document.getElementById('icon-moon');
+      const sun = document.getElementById('icon-sun');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', isDark);
+        sun.classList.toggle('hidden', !isDark);
+      }
+    }
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveState();
+      showToast(state.darkMode ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري');
+    });
+
+    // Initialize
+    loadState();
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
